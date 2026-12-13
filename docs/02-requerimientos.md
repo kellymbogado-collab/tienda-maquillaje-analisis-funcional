@@ -21,6 +21,8 @@
 | RF15 | El sistema debe ocultar del catálogo los productos vencidos. | P4 |
 | RF16 | El sistema debe mostrar una alerta cuando el stock de un producto sea menor a 5 unidades. | P1 |
 | RF17 | El sistema debe generar reportes de productos más vendidos y de ventas por período. | P6 |
+| RF18 | El sistema debe permitir a toda usuaria cerrar su sesión. | Sección 10 – Datos sensibles |
+| RF19 | El sistema debe permitir a toda usuaria recuperar su contraseña mediante un enlace enviado a su mail. | Sección 10 – Datos sensibles |
 
 ## Requerimientos no funcionales
 
@@ -34,7 +36,15 @@
 | RNF06 | Rendimiento | El inicio de sesión debe completarse en menos de 3 segundos. | Buena práctica |
 | RNF07 | Seguridad | Solo la administradora podrá asignar o modificar los permisos de acceso de las usuarias. | Sección 6 – Actores |
 | RNF08 | Seguridad | Cada usuaria solo podrá acceder a las funciones de su rol (clienta, encargada o administradora). | Sección 6 – Actores |
-| RNF09 | Seguridad | Las contraseñas deben almacenarse cifradas. | Buena práctica de seguridad |
+| RNF09 | Seguridad | Las contraseñas deben almacenarse mediante un hash con sal (por ejemplo, bcrypt), nunca en texto plano. | Sección 10 – Datos sensibles |
 | RNF10 | Usabilidad | Los mensajes de error deben indicar qué falló y cómo resolverlo, sin mostrar códigos técnicos. | Buena práctica |
 | RNF11 | Usabilidad | Una usuaria nueva debe poder realizar un pedido en no más de 5 pasos desde el catálogo. | P7 |
 | RNF12 | Disponibilidad | El sistema debe estar disponible las 24 horas, los 7 días de la semana, con un mínimo del 99 % de disponibilidad mensual. | Sección 1 – Contexto |
+| RNF13 | Seguridad | La sesión debe cerrarse automáticamente tras 15 minutos de inactividad. | Buena práctica (OWASP) |
+| RNF14 | Seguridad | Tras 5 intentos fallidos consecutivos de inicio de sesión, la cuenta debe bloquearse por 15 minutos. | Buena práctica (OWASP) |
+| RNF15 | Seguridad | Las contraseñas deben tener al menos 8 caracteres e incluir letras y números. | Buena práctica (OWASP) |
+| RNF16 | Seguridad | El sistema solo debe aceptar comprobantes en formato JPG, PNG o PDF, de hasta 5 MB. | Sección 10 – Datos sensibles |
+| RNF17 | Seguridad | El sistema debe registrar fecha, usuaria y acción en cada confirmación de pago, cambio de precio o stock y cambio de permisos. | Sección 10 – Datos sensibles |
+| RNF18 | Seguridad | Cada clienta solo debe poder acceder a sus propios pedidos y comprobantes. | Sección 10 – Datos sensibles |
+| RNF19 | Seguridad | La comunicación entre el navegador y el sistema debe realizarse por HTTPS. | Sección 8 – Supuestos y restricciones |
+| RNF20 | Seguridad | Los mensajes de inicio de sesión y recuperación de contraseña no deben revelar si un mail tiene cuenta registrada. | Buena práctica (OWASP) |

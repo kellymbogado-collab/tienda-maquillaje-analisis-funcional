@@ -1,0 +1,137 @@
+# 04 - Análisis de seguridad
+
+> Análisis de seguridad a nivel de requerimientos y diseño, para un caso de estudio ficticio. No incluye implementación, pruebas de seguridad ni auditoría. Los controles aquí definidos son requisitos que el sistema debería cumplir al construirse.
+
+## 1. Activos
+
+Un activo es algo que tiene valor para el negocio o para las usuarias y que hay que proteger.
+
+| ID | Activo | Qué se protege | Nivel | Dónde se usa |
+|---|---|---|---|---|
+| A01 | Credenciales (mail y contraseña) | Confidencialidad e integridad | Alto | HU01, HU11 |
+| A02 | Comprobantes de transferencia | Confidencialidad e integridad | Alto | HU04, HU05, HU06 |
+| A03 | Datos personales (nombre, punto de encuentro) | Confidencialidad | Medio | HU03, HU07 |
+| A04 | Pedidos y estados de pago | Integridad y disponibilidad | Alto | HU03, HU06 |
+| A05 | Catálogo, precios y stock | Integridad y disponibilidad | Medio | HU02, HU08, HU09 |
+| A06 | Reportes de ventas | Confidencialidad | Medio | HU10 |
+| A07 | Cuentas y roles de usuarias | Integridad | Alto | HU12 |
+| A08 | Registro de acciones críticas | Integridad | Alto | HU06, HU08, HU12 |
+
+**Cómo leer "Qué se protege":** confidencialidad significa que solo vea el dato quien corresponde, integridad que nadie lo pueda alterar sin permiso, y disponibilidad que esté accesible cuando se lo necesita.
+
+## 2. Matriz de permisos
+
+**Regla general:** todo lo que no está marcado con ✔ está denegado.
+
+| Caso de uso | Historia | Requiere sesión | Clienta | Encargada | Administradora | Restricciones |
+|---|---|---|---|---|---|---|
+| Registrarse | HU01 | No | ✔ | ✘ | ✘ | Las cuentas de encargada las crea la administradora (HU12). |
+| Iniciar sesión | HU01 | No | ✔ | ✔ | ✔ | Bloqueo de 15 minutos tras 5 intentos fallidos (RNF14). |
+| Cerrar sesión | HU11 | Sí | ✔ | ✔ | ✔ | — |
+| Recuperar contraseña | HU11 | No | ✔ | ✔ | ✔ | Mensaje igual exista o no el mail (RNF20). |
+| Ver catálogo | HU02 | Sí | ✔ | ✘ | ✘ | Los productos vencidos no se muestran (RF15). |
+| Filtrar productos | HU02 | Sí | ✔ | ✘ | ✘ | — |
+| Realizar pedido | HU03 | Sí | ✔ | ✘ | ✘ | No se puede agregar un producto sin stock (RF05). |
+| Adjuntar comprobante | HU04 | Sí | ✔ | ✘ | ✘ | Solo en sus pedidos pendientes. JPG, PNG o PDF de hasta 5 MB (RNF16). |
+| Ver historial de pedidos | HU05 | Sí | ✔ | ✘ | ✘ | Solo sus propios pedidos (RNF18). |
+| Descargar comprobante | HU05 | Sí | ✔ | ✘ | ✘ | Solo de sus pedidos pagados (RNF18). |
+| Gestionar pedidos | HU06 | Sí | ✘ | ✔ | ✘ | Ve todos los pedidos con su estado. |
+| Confirmar pago | HU06 | Sí | ✘ | ✔ | ✘ | Requiere comprobante adjunto. Queda registrado quién y cuándo (RNF17). |
+| Descontar stock | HU06 | Automático | — | — | — | Lo ejecuta el sistema al confirmar el pago (RF09). Ninguna usuaria lo invoca. |
+| Registrar entrega | HU07 | Sí | ✘ | ✔ | ✘ | Solo pedidos pagados. La fecha no puede ser anterior a hoy. |
+| Gestionar productos | HU08 | Sí | ✘ | ✘ | ✔ | Los cambios de precio y stock quedan registrados (RNF17). |
+| Gestionar usuarias | HU12 | Sí | ✘ | ✘ | ✔ | Los cambios de rol quedan registrados (RNF17). |
+| Ver alertas | HU09 | Sí | ✘ | ✘ | ✔ | — |
+| Ver reportes | HU10 | Sí | ✘ | ✘ | ✔ | — |
+
+## 3. Decisiones de diseño
+
+- **D1. El catálogo requiere sesión.** Se mantiene lo definido en RF02 y HU02 (la clienta inicia sesión para verlo). Si en el futuro se decidiera que cualquier visitante pueda verlo, habría que ajustar esos dos documentos. No genera un riesgo relevante, porque el catálogo no contiene datos sensibles.
+- **D2. El stock se corrige solo por la administradora.** El stock baja automáticamente al confirmar un pago (RF09). Las correcciones manuales (por ejemplo, un producto roto) las hace únicamente la administradora desde la gestión de productos (RF13). La encargada consulta el stock, pero no lo edita.
+
+## 4. Modelado de amenazas
+
+### 4.1 Flujo analizado: realizar pedido
+
+1. La clienta inicia sesión (HU01).
+2. Navega el catálogo y agrega productos al carrito (HU02, HU03).
+3. Confirma el pedido, que queda en estado "pendiente" (RF04).
+4. Adjunta el comprobante de transferencia (RF06).
+5. La encargada revisa el comprobante y confirma el pago (RF07).
+6. El sistema descuenta el stock y genera el comprobante de compra (RF08, RF09).
+7. La encargada registra el punto de encuentro y la fecha, y marca el pedido como entregado (RF11).
+
+### 4.2 Elementos y frontera de confianza
+
+| Elemento | Tipo | Observación |
+|---|---|---|
+| Clienta | Actora externa | Usa el navegador. Lo que envía no es confiable. |
+| Encargada y administradora | Actoras internas | Tienen más permisos, por lo que su cuenta es un blanco más valioso. |
+| Aplicación web | Proceso | Valida y decide qué se permite. |
+| Base de datos | Almacén de datos | Guarda usuarias, pedidos, productos y registro de acciones. |
+| Comprobantes | Almacén de archivos | Imágenes y PDF subidos por las clientas. |
+
+**Frontera de confianza:** entre el navegador de la usuaria y la aplicación web. Todo lo que cruza esa frontera (formularios, enlaces, archivos) se trata como no confiable y se valida en el sistema.
+
+### 4.3 Amenazas (método STRIDE)
+
+STRIDE clasifica las amenazas en seis tipos: **S** suplantación de identidad, **T** alteración de datos, **R** repudio (negar haber hecho algo), **I** divulgación de información, **D** denegación de servicio y **E** elevación de privilegios.
+
+| ID | Tipo | Paso | Amenaza | Controles |
+|---|---|---|---|---|
+| T01 | S | 1 | Alguien adivina contraseñas por prueba repetida o usa credenciales robadas para hacerse pasar por una usuaria. | RNF09, RNF14, RNF15 |
+| T02 | S | 1 | Alguien usa la recuperación de contraseña para entrar a la cuenta de otra persona o para averiguar si un mail está registrado. | RNF20, RNF21 |
+| T03 | T | 2 y 3 | La clienta modifica los precios o las cantidades que envía su navegador para pagar menos. | RNF22 |
+| T04 | T | 4 | Se sube un archivo malicioso disfrazado de comprobante. | RNF16, RNF23 |
+| T05 | R | 5 | Una usuaria niega haber confirmado un pago o cambiado un precio, y no hay rastro de quién fue. | RNF17 |
+| T06 | I | 5 | Una clienta ve pedidos o comprobantes de otra, por ejemplo cambiando el identificador en el enlace. | RNF08, RNF18 |
+| T07 | I | 1 a 7 | Un mensaje de error revela datos técnicos o confirma si un mail tiene cuenta. | RNF10, RNF20 |
+| T08 | D | 1 y 2 | Exceso de solicitudes o de intentos de ingreso que dejan el sistema sin respuesta o bloquean la cuenta de otra persona. | RNF05, RNF12, RNF14, RNF24 |
+| T09 | E | 5 a 7 | Una clienta accede a funciones de la encargada o de la administradora, o cambia su propio rol. | RNF07, RNF08 |
+| T10 | I | 1 a 4 | Alguien intercepta credenciales o comprobantes en la red, o los lee desde la base de datos. | RNF09, RNF19 |
+
+## 5. Registro de riesgos
+
+**Escala:** probabilidad e impacto de 1 (bajo) a 3 (alto). El nivel es el producto de ambos: 1 a 2 es **Bajo**, 3 a 4 es **Medio** y 6 a 9 es **Alto**. Son estimaciones de este análisis, sin datos reales de un sistema en funcionamiento.
+
+| ID | Amenaza | Activo | Prob. | Impacto | Nivel | Respuesta | Historias |
+|---|---|---|---|---|---|---|---|
+| R01 | T01 | A01 | 3 | 3 | Alto (9) | Mitigar con RNF09, RNF14 y RNF15 | HU01 |
+| R02 | T02 | A01 | 2 | 3 | Alto (6) | Mitigar con RNF20 y RNF21 | HU11 |
+| R03 | T03 | A04, A05 | 2 | 2 | Medio (4) | Mitigar con RNF22 | HU03 |
+| R04 | T04 | A02 | 2 | 3 | Alto (6) | Mitigar con RNF16 y RNF23 | HU04 |
+| R05 | T05 | A08 | 2 | 2 | Medio (4) | Mitigar con RNF17 | HU06, HU08, HU12 |
+| R06 | T06 | A02, A03, A04 | 3 | 3 | Alto (9) | Mitigar con RNF08 y RNF18 | HU05 |
+| R07 | T07 | A01, A03 | 3 | 1 | Medio (3) | Mitigar con RNF10 y RNF20 | HU01, HU11 |
+| R08 | T08 | A04, A05 | 2 | 2 | Medio (4) | Mitigar con RNF05, RNF12, RNF14 y RNF24 | HU01, HU02 |
+| R09 | T09 | A07, A04, A05 | 2 | 3 | Alto (6) | Mitigar con RNF07 y RNF08 | HU06, HU08, HU12 |
+| R10 | T10 | A01, A02 | 2 | 3 | Alto (6) | Mitigar con RNF09 y RNF19 | HU01, HU04 |
+
+**Lectura:** los riesgos de nivel Alto se concentran en las credenciales (R01, R02, R10), en el acceso a datos de otras clientas (R06) y en los archivos subidos (R04). Por eso las historias HU01, HU04 y HU05 tienen criterios de seguridad explícitos.
+
+## 6. Relación con OWASP Top 10:2025
+
+El OWASP Top 10 es una lista de los riesgos más críticos en aplicaciones web. Se usa acá como referencia para clasificar los riesgos.
+
+| Categoría | Riesgos | Observación |
+|---|---|---|
+| A01 Broken Access Control | R06, R09 | Es la categoría más crítica de la lista. |
+| A04 Cryptographic Failures | R10 | Contraseñas con hash y comunicación por HTTPS. |
+| A06 Insecure Design | R03, R04 | Se resuelve definiendo los requisitos antes de construir. |
+| A07 Authentication Failures | R01, R02 | Contraseñas, bloqueo y recuperación. |
+| A09 Security Logging and Alerting Failures | R05 | Registro de acciones críticas. |
+| A10 Mishandling of Exceptional Conditions | R07 | Mensajes de error. |
+| Sin categoría directa | R08 | Es un riesgo de disponibilidad. |
+
+Las categorías A02 (configuración), A03 (cadena de suministro de software), A05 (inyección) y A08 (integridad de software y datos) dependen de cómo se construya y se despliegue el sistema, por lo que quedan fuera de este análisis.
+
+## 7. Alcance y límites
+
+**Qué se hizo:** identificación de activos, matriz de permisos, modelado de amenazas sobre el flujo "realizar pedido", registro de riesgos y definición de requerimientos de seguridad.
+
+**Qué no se hizo:**
+- No hay código, por lo que no se probó ninguna vulnerabilidad real.
+- No es una auditoría ni una certificación.
+- Las probabilidades y los impactos son estimaciones.
+- No se analizaron la infraestructura ni el despliegue.
+- No se evaluó el cumplimiento de normativa de protección de datos personales.

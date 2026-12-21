@@ -2,7 +2,7 @@
 
 **Proyecto:** Sistema de gestión para la tienda de maquillaje "Makeup Cherry"
 **Autora:** Kelly Magali Bogado
-**Versión:** 1.2
+**Versión:** 1.3
 
 > Caso de estudio ficticio, creado con fines de práctica y portafolio. La tienda, los usuarios y las entrevistas son simulados.
 
@@ -57,7 +57,7 @@ Desarrollar un sistema web que centralice las ventas online, mantenga el stock y
 |---|---|
 | Clienta | Navega el catálogo, filtra productos, realiza pedidos y descarga el comprobante de compra. |
 | Encargada | Gestiona los pedidos y su estado de pago, coordina las entregas y actualiza el stock. |
-| Administradora (dueña) | Carga y actualiza productos, precios y vencimientos, y consulta los reportes de ventas. |
+| Administradora (dueña) | Carga y actualiza productos, precios y vencimientos, consulta los reportes de ventas y gestiona las cuentas y roles de las usuarias. |
 
 ## 7. Alcance
 

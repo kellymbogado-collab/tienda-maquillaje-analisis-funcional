@@ -23,6 +23,7 @@
 | RF17 | El sistema debe generar reportes de productos más vendidos y de ventas por período. | P6 |
 | RF18 | El sistema debe permitir a toda usuaria cerrar su sesión. | Sección 10 – Datos sensibles |
 | RF19 | El sistema debe permitir a toda usuaria recuperar su contraseña mediante un enlace enviado a su mail. | Sección 10 – Datos sensibles |
+| RF20 | El sistema debe permitir a la administradora crear las cuentas de las encargadas y asignar o modificar el rol de cada usuaria. | Sección 6 – Actores |
 
 ## Requerimientos no funcionales
 

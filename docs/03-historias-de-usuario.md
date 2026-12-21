@@ -15,6 +15,7 @@ Cada historia incluye sus criterios de aceptación, su prioridad y la trazabilid
 | HU09 | Administradora | Recibir alertas de vencimiento y stock bajo | Alta |
 | HU10 | Administradora | Ver reportes de ventas | Media |
 | HU11 | Todas | Cerrar sesión y recuperar contraseña | Media |
+| HU12 | Administradora | Gestionar usuarias y roles | Media |
 
 ---
 
@@ -157,6 +158,19 @@ Cada historia incluye sus criterios de aceptación, su prioridad y la trazabilid
 
 **Prioridad:** Media
 **Trazabilidad:** RF17
+
+### HU12 - Gestionar usuarias y roles
+
+**Como** administradora **quiero** crear las cuentas de las encargadas y asignar o cambiar el rol de cada usuaria **para** controlar quién puede acceder a qué funciones del sistema.
+
+**Criterios de aceptación:**
+- *Dado* que ingreso al panel de usuarias, *cuando* creo una cuenta con nombre, mail y rol "encargada", *entonces* la cuenta queda creada y la usuaria puede iniciar sesión.
+- *Dado* que quiero cambiar el rol de una usuaria, *cuando* guardo el cambio, *entonces* sus permisos se actualizan y queda registrado quién lo hizo y cuándo.
+- *Dado* que soy encargada o clienta, *cuando* intento entrar al panel de usuarias, *entonces* el sistema no me lo permite.
+- *Dado* que intento crear una cuenta con un mail ya registrado, *cuando* guardo, *entonces* el sistema muestra "Este mail ya está registrado".
+
+**Prioridad:** Media
+**Trazabilidad:** RF20, RNF07, RNF08, RNF17
 
 ---
 
